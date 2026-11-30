@@ -12,6 +12,16 @@ class Factura extends Model
     public const SITUACION_BORRADOR = 'borrador';
     public const SITUACION_EMITIDA = 'emitida';
     public const SITUACION_RECTIFICADA = 'rectificada';
+    public const METODO_SUSTITUCION = 'sustitucion';
+    public const METODO_DIFERENCIAS =  'diferencias';
+
+    public const MOTIVOS = [
+        'datos_cliente' => 'Error en los datos del cliente.',
+        'importe' => 'Error en el importe.',
+        'concepto' => 'Error en el concepto.',
+        'anulacion' => 'Anulación de la factura.',
+        'otro' => 'Otro motivo.'
+    ];
 
 
     protected $fillable = [
@@ -94,5 +104,36 @@ class Factura extends Model
         $anio = \Carbon\Carbon::parse($this->fecha_emision)->year;
         $numStr = str_pad($this->numero, 3, '0', STR_PAD_LEFT);
         return $numStr . $this->serie . '/' . $anio;
+    }
+
+    /**
+     * Devuelve dos importes que valen de verdad para esta factura.
+     * - Factura normal: sus propios importes
+     * - Rectificativa: los importes correctos de la factura que se corrige, más la diferencia que guarda esta.
+     */
+
+    public function importesCorrectos(): array
+    {
+        // Caso 1. No rectifica a nadie. Sus importes ya son los correctos
+        if ($this->rectifica_a_id === null) {
+            return [
+                'subtotal' => (float) $this->subtotal,
+                'iva_monto' => (float) $this->iva_monto,
+                'irpf_monto' => (float) $this->irpf_monto,
+                'monto' => (float) $this->monto
+            ];
+        }
+
+        // Caso 2. es una rectificativa.
+        // Pide los importes correctos de la factura que corrige...
+        $anteriores = $this->rectificada->importesCorrectos();
+
+        // ... y les suma la diferencia que guarda esta
+        return [
+            'subtotal' => round($anteriores['subtotal'] + $this->subtotal, 2),
+            'iva_monto' => round($anteriores['iva_monto'] + $this->iva_monto, 2),
+            'irpf_monto' => round($anteriores['irpf_monto'] + $this->irpf_monto, 2),
+            'monto' => round($anteriores['monto'] + $this->monto, 2)
+        ];
     }
 }
