@@ -2,6 +2,7 @@
 .DS_Store
 Thumbs.db
 Claude.md
+docs/
 
 # Directorios de dependencias (por si acaso, aunque ya están en sus subcarpetas)
 node_modules/
@@ -10,6 +11,7 @@ vendor/
 # Archivos de entorno y logs
 .env
 *.log
+backup_*.sql
 
 # Muestras de PDF que no deben ir en el repo
 *.pdf
