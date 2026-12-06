@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\FacturaRequest;
+use App\Http\Requests\RectificacionRequest;
 use App\Models\Cliente;
 use App\Models\Factura;
 use App\Models\FacturaEvento;
 use App\Services\EmisionFactura;
+use App\Services\RectificacionFactura;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -159,6 +161,35 @@ class FacturaController extends Controller
             'mensaje' => 'Borrador actualizado correctamente',
             'factura' => $factura
         ]);
+    }
+
+    /**
+     * Crea el borrador de una factura rectificativa (serie R) sobre una factura emitida
+     */
+    public function rectificar(RectificacionRequest $request, Factura $factura, RectificacionFactura $rectificacion)
+    {
+        if ($factura->situacion !== Factura::SITUACION_EMITIDA) {
+            return response()->json([
+                'mensaje' => 'Sólo se pueden rectificar facturas emitidas. Si ya fue rectificada, rectifica la última rectificativa.'
+            ], 409);
+        }
+
+        $hayBorradorPendiente = $factura->rectificativas()
+            ->where('situacion', Factura::SITUACION_BORRADOR)
+            ->exists();
+
+        if ($hayBorradorPendiente) {
+            return response()->json([
+                'mensaje' => 'Esta factura ya tiene un borrador de rectificativa pendiente.'
+            ], 409);
+        }
+
+        $borrador = $rectificacion->crearBorrador($factura, $request->validated(), $request->user()?->id);
+
+        return response()->json([
+            'mensaje' => 'Borrador de rectificativa creado correctamente.',
+            'factura' => $borrador
+        ], 201);
     }
 
     public function actualizarEstado(Request $request, Factura $factura)

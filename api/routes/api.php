@@ -30,4 +30,5 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::delete('facturas/{factura}', [FacturaController::class, 'destroy']);
     Route::get('facturas/{factura}/pdf', [FacturaController::class, 'exportarPdf']);
+    Route::post('facturas/{factura}/rectificar', [FacturaController::class, 'rectificar']);
 });
