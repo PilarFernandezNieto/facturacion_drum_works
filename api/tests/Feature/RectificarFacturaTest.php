@@ -6,6 +6,7 @@ use App\Models\Factura;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class RectificarFacturaTest extends TestCase
@@ -46,6 +47,45 @@ class RectificarFacturaTest extends TestCase
         ], $cambios));
     }
 
+    /** Casos que la validación debe rechazar: [campo, valor] */
+
+    public static function datosNoValidos(): array
+    {
+        return [
+            'subtotal vacío' => ['subtotal', ''],
+            'subtotal no numérico' => ['subtotal', 'abc'],
+            'subtotal negativo' => ['subtotal', -1],
+            'subtotal mayor del máximo' => ['subtotal', 1000000],
+            'IVA mayor de 100' => ['iva_porcentaje', 101],
+            'IRPF negativo' => ['irpf_porcentaje', -1],
+            'concepto vacío' => ['concepto', ''],
+            'concepto de 501 caracteres' => ['concepto', str_repeat('a', 501)],
+            'método vacío' => ['metodo_rectificacion', ''],
+            'método inventado' => ['metodo_rectificacion', 'inventado'],
+            'motivo vacío' => ['motivo_codigo', ''],
+            'motivo inventado' => ['motivo_codigo', 'inventado'],
+            'texto del motivo de 256 caracteres' => ['motivo_texto', str_repeat('a', 256)]
+        ];
+    }
+
+    /** Valores límite que SÍ se deben aceptar */
+    public static function valoresLimiteValidos(): array
+    {
+        return [
+            'subototal 0 (anulación)' => ['subtotal', 0],
+            'subtotal máximo' => ['subtotal', 99999.99],
+            'IVA 0' => ['iva_porcentaje', 0],
+            'IVA 100' => ['iva_porcentaje', 100],
+            'IRPF 0' => ['irpf_porcentaje', 0],
+            'concepto de 500 caracteres' => ['concepto', str_repeat('a', 500)],
+            'texto del motivo de 255 caracteres' => ['motivo_texto', str_repeat('a', 255)],
+            'método diferencias' => ['metodo_rectificacion', Factura::METODO_DIFERENCIAS]
+        ];
+    }
+
+
+
+
     public function test_un_invitado_no_puede_rectificar_una_factura(): void
     {
         // Preparar
@@ -72,7 +112,6 @@ class RectificarFacturaTest extends TestCase
 
         // Comprobar
         $response->assertCreated();
-        $response->dump();
         $response->assertJsonPath('factura.serie', 'R');
         $response->assertJsonPath('factura.situacion', Factura::SITUACION_BORRADOR);
 
@@ -125,6 +164,71 @@ class RectificarFacturaTest extends TestCase
 
         // Comprobar
         $response->assertConflict();
+        $this->assertDatabaseCount('facturas', 2);
+    }
+
+    #[DataProvider('datosNoValidos')]
+    public function test_no_se_crea_la_rectificativa_con_datos_no_validos(string $campo, mixed $valor): void
+    {
+
+        // Preparar
+        Sanctum::actingAs(User::factory()->create());
+        $factura = $this->facturaEmitida();
+
+        // Actuar
+        $response = $this->postJson("/api/facturas/{$factura->id}/rectificar", $this->datosValidos([$campo => $valor]));
+
+        // Comprobar
+        $response->assertUnprocessable(); // 422
+
+
+        $response->assertOnlyJsonValidationErrors($campo);
+        $this->assertDatabaseCount('facturas', 1);
+    }
+
+    #[DataProvider('valoresLimiteValidos')]
+    public function test_se_acepta_la_rectificativa_con_valores_limite(string $campo, mixed $valor): void
+    {
+
+        // Preparar
+        Sanctum::actingAs(User::factory()->create());
+        $factura = $this->facturaEmitida();
+
+        // Actuar
+        $response = $this->postJson("/api/facturas/{$factura->id}/rectificar", $this->datosValidos([$campo => $valor]));
+
+        //Comprobar
+        $response->assertCreated(); // 201
+        $this->assertDatabaseCount('facturas', 2);
+    }
+
+    public function test_el_motivo_otro_exige_un_texto_explicativo(): void
+    {
+
+        // Preparar
+        Sanctum::actingAs(User::factory()->create());
+        $factura = $this->facturaEmitida();
+
+        // Actuar
+        $response = $this->postJson("/api/facturas/{$factura->id}/rectificar", $this->datosValidos(['motivo_codigo' => 'otro', 'motivo_texto' => '']));
+
+        // Comprobar
+        $response->assertUnprocessable(); //422
+        $response->assertJsonValidationErrors('motivo_texto');
+        $this->assertDatabaseCount('facturas', 1);
+    }
+
+    public function test_el_texto_del_motivo_es_opcional_si_el_motivo_no_es_otro(): void
+    {
+        //Preparar
+        Sanctum::actingAs(User::factory()->create());
+        $factura = $this->facturaEmitida();
+
+        // Actuar
+        $response = $this->postJson("/api/facturas/{$factura->id}/rectificar", $this->datosValidos(['motivo_codigo' => 'importe', 'motivo_texto' => null]));
+
+        // Comprobar
+        $response->assertCreated(); // 201
         $this->assertDatabaseCount('facturas', 2);
     }
 }
