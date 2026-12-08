@@ -197,6 +197,9 @@
             </td>
             <td class="header-emisor">
                 <div class="titulo-factura">FACTURA</div>
+                @if ($factura->rectifica_a_id)
+                    <div style="font-size: 16px; font-weight: bold; color: #bb0911">RECTIFICATIVA</div>
+                @endif
                 <hr class="linea-roja">
                 <div class="emisor-datos">
                     <strong>Guillermo Carlos González Fernández</strong><br>
@@ -239,6 +242,30 @@
             </td>
         </tr>
     </table>
+    {{-- FACTURA RECTIFICADA --}}
+    @if ($factura->rectifica_a_id)
+        <div class="descripcion-box">
+            <span class="seccion-titulo">FACTURA RECTIFICADA</span>
+            <hr class="linea-roja">
+            <p>
+                Rectifica la factura {{ $factura->rectificada->codigo }} de fecha
+                {{ \Carbon\Carbon::parse($factura->rectificada->fecha_emision)->format('d/m/Y') }}
+                <br>
+                Motivo: {{ \App\Models\Factura::MOTIVOS[$factura->motivo_codigo] }}
+                {{ $factura->motivo_texto }}
+                <br>
+                Rectificación
+                @if ($factura->metodo_rectificacion === \App\Models\Factura::METODO_SUSTITUCION)
+                    por sustitución.
+                @else
+                    por diferencias.
+                @endif
+            </p>
+
+        </div>
+
+    @endif
+
 
     {{-- ── DESCRIPCIÓN ── --}}
     <div class="descripcion-box">

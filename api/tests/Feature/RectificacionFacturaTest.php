@@ -8,6 +8,7 @@ use App\Services\EmisionFactura;
 use App\Services\RectificacionFactura;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class RectificacionFacturaTest extends TestCase
@@ -119,5 +120,44 @@ class RectificacionFacturaTest extends TestCase
         $this->assertSame('001R/2026', $rectificativa->codigo);
         $this->assertSame(Factura::SITUACION_RECTIFICADA, $original->fresh()->situacion);
         $this->assertSame(1, FacturaEvento::where('factura_id', $original->id)->where('tipo', 'rectificada')->count());
+    }
+
+    public function test_el_pdf_de_una_rectificativa_dice_que_factura_corrige_y_por_que(): void
+    {
+        // Preparar
+        Storage::fake('local');
+        $this->travelTo(Carbon::parse('2026-04-10 10:00', 'Europe/Madrid'));
+        $original = $this->facturaEmitida();
+
+        $borrador = $this->rectificacion()->crearBorrador($original, [
+
+            'subtotal' => 80,
+            'iva_porcentaje' => 10,
+            'irpf_porcentaje' => 15,
+            'concepto' => 'Concierto (importe corregido)',
+            'metodo_rectificacion' => Factura::METODO_SUSTITUCION,
+            'motivo_codigo' => 'importe',
+            'motivo_texto' => 'Se acordaron 80€ y no 100€.'
+
+        ], null);
+
+        // Actuar: emite la factura y guarda el PDF
+        $r = app(EmisionFactura::class)->asegurarPdf($borrador, null);
+
+        $html = view('pdf.factura', [
+            'fecha' => '10/04/2026',
+            'factura' => $r,
+            'cliente' => (object) $r->cliente_snapshot,
+            'codigo_factura' => $r->codigo
+        ])->render();
+
+        // Comprobar
+        Storage::disk('local')->assertExists($r->pdf_path);
+        $this->assertStringContainsString('RECTIFICATIVA', $html);
+        $this->assertStringContainsString('001B/2026', $html);
+        $this->assertStringContainsString('10/03/2026', $html);
+        $this->assertStringContainsString('Error en el importe', $html);
+        $this->assertStringContainsString('Se acordaron 80€ y no 100€.', $html);
+        $this->assertStringContainsString('por sustitución', $html);
     }
 }

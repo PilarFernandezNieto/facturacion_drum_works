@@ -160,6 +160,20 @@ class RectificarFacturaTest extends TestCase
         $this->assertDatabaseCount('facturas', 1);
     }
 
+    public function test_no_se_puede_rectificar_una_factura_ya_rectificada(): void
+    {
+        //Preparar
+        Sanctum::actingAs(User::factory()->create());
+        $factura = $this->facturaEmitida(['situacion' => Factura::SITUACION_RECTIFICADA]);
+
+        // Actuar
+        $response = $this->postJson("/api/facturas/{$factura->id}/rectificar", $this->datosValidos());
+
+        // Comprobar
+        $response->assertConflict(); // 409
+        $this->assertDatabaseCount('facturas', 1);
+    }
+
     public function test_no_se_puede_rectificar_una_factura_que_ya_tiene_un_borrador_pendiente(): void
     {
         // Preparar
