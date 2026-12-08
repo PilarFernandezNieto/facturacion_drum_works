@@ -140,6 +140,13 @@ class FacturaController extends Controller
                 'mensaje' => 'Sólo se pueden editar borradores.'
             ], 409);
         }
+
+        if ($factura->rectifica_a_id !== null) {
+            return response()->json([
+                'mensaje' => 'Un borrador rectificativo no se puede editar. Bórralo y vuelve a rectificar la factura.'
+            ], 409);
+        }
+
         $datos = $request->validated();
         $ivaMonto = ($datos['subtotal'] * $datos['iva_porcentaje']) / 100;
         $irpfMonto = ($datos['subtotal'] * $datos['irpf_porcentaje']) / 100;

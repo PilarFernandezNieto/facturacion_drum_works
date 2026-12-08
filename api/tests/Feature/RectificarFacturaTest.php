@@ -47,6 +47,21 @@ class RectificarFacturaTest extends TestCase
         ], $cambios));
     }
 
+    /** Borrador R de $original, que guarda una diferencia de -19 */
+    private function borradorRectificativo(Factura $original): Factura
+    {
+        return Factura::factory()->create([
+            'serie' => 'R',
+            'numero' => null,
+            'situacion' => Factura::SITUACION_BORRADOR,
+            'fecha_emision' => '2026-03-11',
+            'rectifica_a_id' => $original->id,
+            'cliente_id' => $original->cliente_id,
+            'subtotal' => -20,
+            'monto' => -19
+        ]);
+    }
+
     /** Casos que la validación debe rechazar: [campo, valor] */
 
     public static function datosNoValidos(): array
@@ -230,5 +245,45 @@ class RectificarFacturaTest extends TestCase
         // Comprobar
         $response->assertCreated(); // 201
         $this->assertDatabaseCount('facturas', 2);
+    }
+
+    public function test_no_se_puede_editar_un_borrador_rectificativo(): void
+    {
+        // Preparar
+        Sanctum::actingAs(User::factory()->create());
+        $original = $this->facturaEmitida();
+        $borrador = $this->borradorRectificativo($original);
+
+        // Actuar
+        $response = $this->putJson("/api/facturas/{$borrador->id}", [
+            'cliente_id' => $original->cliente_id,
+            'subtotal' => 80,
+            'iva_porcentaje' => 10,
+            'irpf_porcentaje' => 15,
+            'concepto' => 'Intento de edición',
+            'fecha_emision' => '2026-03-12'
+        ]);
+
+        // Comprobar
+        $response->assertConflict(); // 409
+        $this->assertDatabaseHas('facturas', ['id' => $borrador->id, 'monto' => -19]);
+    }
+
+    public function test_borrar_un_borrador_rectificativo_permite_volver_a_rectificar(): void
+    {
+        // Preparar
+        Sanctum::actingAs(User::factory()->create());
+        $original = $this->facturaEmitida();
+        $borrador = $this->borradorRectificativo($original);
+
+        // Actuar
+        $borrado = $this->deleteJson("/api/facturas/{$borrador->id}");
+        $nuevo = $this->postJson("/api/facturas/{$original->id}/rectificar", $this->datosValidos());
+
+
+        // Comprobar
+        $borrado->assertOk(); // 200
+        $nuevo->assertCreated(); // 201
+        $this->assertDatabaseCount('facturas', 3);
     }
 }
