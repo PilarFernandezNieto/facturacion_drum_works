@@ -279,22 +279,57 @@
         </p>
     </div>
 
+    {{-- IMPORTES CORRECTOS: sólo sustitución --}}
+
+    @if ($factura->rectifica_a_id && $factura->metodo_rectificacion === \App\Models\Factura::METODO_SUSTITUCION)
+        @php
+            $correctos = $factura->importesCorrectos();
+        @endphp
+
+        <span class="seccion-titulo">IMPORTES CORRECTOS</span>
+        <table class="tabla-importes">
+            <tr>
+                <td class="td-concepto">BASE IMPONIBLE</td>
+                <td class="td-porcentaje"></td>
+                <td class="td-valor">{{ number_format($correctos['subtotal'], 2) }}€</td>
+            </tr>
+            <tr>
+                <td class="td-concepto">IVA</td>
+                <td class="td-porcentaje">{{ number_format($factura->iva_porcentaje, 0) }}</td>
+                <td class="td-valor">{{ number_format($correctos['iva_monto'], 2) }} €</td>
+            </tr>
+            <tr>
+                <td class="td-concepto">IRPF</td>
+                <td class="td-porcentaje">{{ number_format($factura->irpf_porcentaje, 0) }}%</td>
+                <td class="td-valor">{{ number_format($correctos['irpf_monto'], 2) }} €</td>
+            </tr>
+            <tr class="fila-total">
+                <td class="td-concepto">IMPORTE TOTAL</td>
+                <td class="td-porcentaje"></td>
+                <td class="td-valor">{{ number_format($correctos['monto'], 2) }} €</td>
+            </tr>
+        </table>
+    @endif
+    @if ($factura->rectifica_a_id)
+        <span class="seccion-titulo">DIFERENCIA CON LA FACTURA RECTIFICADA</span>
+    @endif
+
     {{-- ── IMPORTES ── --}}
     <table class="tabla-importes">
-        @if ($factura->iva_porcentaje > 0 || $factura->irpf_porcentaje > 0)
+        @if ($factura->iva_monto != 0 || $factura->irfp_monto != 0)
             <tr>
                 <td class="td-concepto">BASE IMPONIBLE</td>
                 <td class="td-porcentaje"></td>
                 <td class="td-valor">{{ number_format($factura->subtotal, 2) }} €</td>
             </tr>
-            @if ($factura->iva_porcentaje > 0)
+            @if ($factura->iva_monto != 0)
                 <tr>
                     <td class="td-concepto">IVA</td>
                     <td class="td-porcentaje">{{ number_format($factura->iva_porcentaje, 0) }}%</td>
                     <td class="td-valor">{{ number_format($factura->iva_monto, 2) }} €</td>
                 </tr>
             @endif
-            @if ($factura->irpf_porcentaje > 0)
+            @if ($factura->irfp_monto != 0)
                 <tr>
                     <td class="td-concepto">IRPF</td>
                     <td class="td-porcentaje">{{ number_format($factura->irpf_porcentaje, 0) }}%</td>
