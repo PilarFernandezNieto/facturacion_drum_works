@@ -57,6 +57,20 @@ class EmisionFactura
                 'tipo' => 'emitida',
                 'detalle' => ['codigo' => $factura->codigo]
             ]);
+
+            // Si es una rectificativa, la factura que corrige pasa a "rectificada"
+            if ($factura->rectifica_a_id !== null) {
+                $original = $factura->rectificada;
+
+                $original->update(['situacion' => Factura::SITUACION_RECTIFICADA]);
+
+                FacturaEvento::create([
+                    'factura_id' => $original->id,
+                    'user_id' => $userId,
+                    'tipo' => 'rectificada',
+                    'detalle' => ['rectificativa' => $factura->codigo]
+                ]);
+            }
             return $factura;
         });
     }

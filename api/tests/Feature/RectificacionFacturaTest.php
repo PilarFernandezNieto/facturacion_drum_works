@@ -4,8 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\Factura;
 use App\Models\FacturaEvento;
+use App\Services\EmisionFactura;
 use App\Services\RectificacionFactura;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class RectificacionFacturaTest extends TestCase
@@ -91,5 +93,31 @@ class RectificacionFacturaTest extends TestCase
             $r->importesCorrectos()
         );
         $this->assertNull($r->motivo_texto);
+    }
+
+    public function test_al_emitir_la_rectificativa_la_original_pasa_a_rectificada(): void
+    {
+        // Preparar
+        $this->travelTo(Carbon::parse('2026-04-10', 'Europe/Madrid'));
+        $original = $this->facturaEmitida();
+
+
+        $borrador = $this->rectificacion()->crearBorrador($original, [
+
+            'subtotal' => 80,
+            'iva_porcentaje' => 10,
+            'irpf_porcentaje' => 15,
+            'concepto' => 'Concierto (importe corregido)',
+            'metodo_rectificacion' => Factura::METODO_SUSTITUCION,
+            'motivo_codigo' => 'importe',
+        ], null);
+
+        // Actuar
+        $rectificativa = app(EmisionFactura::class)->emitir($borrador, null)->fresh();
+
+        // Comprobar
+        $this->assertSame('001R/2026', $rectificativa->codigo);
+        $this->assertSame(Factura::SITUACION_RECTIFICADA, $original->fresh()->situacion);
+        $this->assertSame(1, FacturaEvento::where('factura_id', $original->id)->where('tipo', 'rectificada')->count());
     }
 }
