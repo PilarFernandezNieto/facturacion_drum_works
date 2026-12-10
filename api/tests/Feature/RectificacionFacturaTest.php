@@ -157,6 +157,8 @@ class RectificacionFacturaTest extends TestCase
         $this->assertStringContainsString('001B/2026', $html);
         $this->assertStringContainsString('10/03/2026', $html);
         $this->assertStringContainsString('Error en el importe', $html);
+        $this->assertStringContainsString('-12.00 €', $html);
+        $this->assertStringContainsString('3.00 €', $html);
         $this->assertStringContainsString('Se acordaron 80€ y no 100€.', $html);
         $this->assertStringContainsString('por sustitución', $html);
     }

@@ -1,0 +1,229 @@
+/*
+ * Estilos del PDF de factura (resources/views/pdf/factura.blade.php).
+ * DomPDF solo entiende un subconjunto de CSS 2.1: sin flex ni grid.
+ */
+
+@page {
+    size: A4;
+    margin: 1.5cm;
+}
+
+* {
+    box-sizing: border-box;
+    font-family: Helvetica, Arial, sans-serif !important;
+}
+
+body,
+table,
+td,
+div,
+p,
+span {
+    font-size: 11px;
+    color: #1a1a1a;
+    line-height: 1.4;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+/* ── CABECERA ── */
+.header-table {
+    margin-bottom: 30px;
+}
+
+.header-logo {
+    width: 40%;
+    vertical-align: top;
+}
+
+.header-logo img {
+    width: 150px;
+    height: auto;
+}
+
+.header-emisor {
+    width: 60%;
+    text-align: right;
+    vertical-align: top;
+}
+
+.titulo-factura {
+    font-size: 32px;
+    font-weight: bold;
+    color: #bb0911;
+    letter-spacing: 2px;
+    margin-bottom: 5px;
+}
+
+.subtitulo-rectificativa {
+    font-size: 16px;
+    font-weight: bold;
+    color: #bb0911;
+}
+
+.emisor-datos {
+    font-size: 12px;
+    color: #444;
+    line-height: 1.6;
+}
+
+.linea-roja {
+    border: none;
+    border-top: 1.5px solid #bb0911;
+    margin: 5px 0 10px 0;
+}
+
+.linea-corta {
+    width: 100px;
+}
+
+/* ── BLOQUE MEDIO ── */
+.bloque-medio {
+    width: 100%;
+    margin-bottom: 30px;
+}
+
+.col-cliente {
+    width: 55%;
+    vertical-align: top;
+}
+
+.col-factura-info {
+    width: 45%;
+    vertical-align: top;
+    text-align: right;
+}
+
+.seccion-titulo {
+    font-weight: bold;
+    font-size: 11px;
+    color: #bb0911;
+    display: block;
+    margin-bottom: 2px;
+}
+
+.info-tabla {
+    width: auto;
+    margin-left: auto;
+}
+
+.info-tabla td {
+    padding: 4px 8px;
+}
+
+.info-tabla tr:first-child td:last-child {
+    border-bottom: 1.5px solid #bb0911;
+}
+
+.info-tabla td.label {
+    font-weight: bold;
+    text-align: right;
+    color: #666;
+    font-size: 10px;
+    text-transform: uppercase;
+}
+
+/* ── DESCRIPCIÓN ── */
+.descripcion-box {
+    margin-bottom: 30px;
+}
+
+.descripcion-box p {
+    padding: 10px 0;
+    font-size: 13px;
+}
+
+/* ── TABLA IMPORTES ── */
+.tabla-importes {
+    width: 100%;
+    border: 1.5px solid #bb0911;
+    margin-bottom: 40px;
+}
+
+.tabla-importes td {
+    padding: 8px 15px;
+    font-size: 12px;
+}
+
+.td-concepto {
+    text-align: left;
+    font-weight: bold;
+}
+
+.td-porcentaje {
+    text-align: center;
+    color: #666;
+}
+
+.td-valor {
+    text-align: right;
+    font-weight: bold;
+}
+
+.fila-total td {
+    background-color: #bb0911;
+    color: #ffffff;
+    font-size: 16px;
+}
+
+/* ── FOOTER IBAN ── */
+.footer-iban {
+    margin-top: 50px;
+    text-align: right;
+}
+
+.iban-titulo {
+    font-weight: bold;
+    color: #bb0911;
+    font-size: 11px;
+    margin-bottom: 3px;
+}
+
+.iban-numero {
+    font-family: monospace;
+    font-size: 13px;
+    letter-spacing: 1px;
+}
+
+/*
+ * Rectificativas: tienen más bloques (factura rectificada, dos tablas),
+ * así que se compactan para que quepan en una sola página.
+ * El <body> lleva la clase "rectificativa" solo en ese caso.
+ */
+.rectificativa .header-table,
+.rectificativa .bloque-medio {
+    margin-bottom: 12px;
+}
+
+.rectificativa .descripcion-box {
+    margin-bottom: 12px;
+}
+
+.rectificativa .descripcion-box p {
+    margin: 0;
+    padding: 0;
+}
+
+.rectificativa .tabla-importes {
+    margin-bottom: 14px;
+}
+
+.rectificativa .tabla-importes td {
+    padding: 4px 15px;
+}
+
+.rectificativa .tabla-importes .fila-total td {
+    font-size: 14px;
+}
+
+.rectificativa .footer-iban {
+    margin-top: 10px;
+}

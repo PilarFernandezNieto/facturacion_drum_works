@@ -4,190 +4,10 @@
 <head>
     <meta charset="UTF-8">
     <title>Factura {{ $codigo_factura }}</title>
-    <style>
-        @page {
-            size: A4;
-            margin: 1.5cm;
-        }
-
-        * {
-            box-sizing: border-box;
-            font-family: Helvetica, Arial, sans-serif !important;
-        }
-
-        body,
-        table,
-        td,
-        div,
-        p,
-        span {
-            font-size: 11px;
-            color: #1a1a1a;
-            line-height: 1.4;
-        }
-
-        body {
-            margin: 0;
-            padding: 0;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        /* ── CABECERA ── */
-        .header-table {
-            margin-bottom: 30px;
-        }
-
-        .header-logo {
-            width: 40%;
-            vertical-align: top;
-        }
-
-        .header-logo img {
-            width: 150px;
-            height: auto;
-        }
-
-        .header-emisor {
-            width: 60%;
-            text-align: right;
-            vertical-align: top;
-        }
-
-        .titulo-factura {
-            font-size: 32px;
-            font-weight: bold;
-            color: #bb0911;
-            letter-spacing: 2px;
-            margin-bottom: 5px;
-        }
-
-        .emisor-datos {
-            font-size: 12px;
-            color: #444;
-            line-height: 1.6;
-        }
-
-        .linea-roja {
-            border: none;
-            border-top: 1.5px solid #bb0911;
-            margin: 5px 0 10px 0;
-        }
-
-        /* ── BLOQUE MEDIO ── */
-        .bloque-medio {
-            width: 100%;
-            margin-bottom: 30px;
-        }
-
-        .col-cliente {
-            width: 55%;
-            vertical-align: top;
-        }
-
-        .col-factura-info {
-            width: 45%;
-            vertical-align: top;
-            text-align: right;
-        }
-
-        .seccion-titulo {
-            font-weight: bold;
-            font-size: 11px;
-            color: #bb0911;
-            display: block;
-            margin-bottom: 2px;
-        }
-
-        .info-tabla {
-            width: auto;
-            margin-left: auto;
-        }
-
-        .info-tabla td {
-            padding: 4px 8px;
-        }
-
-        .info-tabla tr:first-child td:last-child {
-            border-bottom: 1.5px solid #bb0911;
-        }
-
-        .info-tabla td.label {
-            font-weight: bold;
-            text-align: right;
-            color: #666;
-            font-size: 10px;
-            text-transform: uppercase;
-        }
-
-        /* ── DESCRIPCIÓN ── */
-        .descripcion-box {
-            margin-bottom: 30px;
-        }
-
-        .descripcion-box p {
-            padding: 10px 0;
-            font-size: 13px;
-        }
-
-        /* ── TABLA IMPORTES ── */
-        .tabla-importes {
-            width: 100%;
-            border: 1.5px solid #bb0911;
-            margin-bottom: 40px;
-        }
-
-        .tabla-importes td {
-            padding: 8px 15px;
-            font-size: 12px;
-        }
-
-        .td-concepto {
-            text-align: left;
-            font-weight: bold;
-        }
-
-        .td-porcentaje {
-            text-align: center;
-            color: #666;
-        }
-
-        .td-valor {
-            text-align: right;
-            font-weight: bold;
-        }
-
-        .fila-total td {
-            background-color: #bb0911;
-            color: #ffffff;
-            font-size: 16px;
-        }
-
-        /* ── FOOTER IBAN ── */
-        .footer-iban {
-            margin-top: 50px;
-            text-align: right;
-        }
-
-        .iban-titulo {
-            font-weight: bold;
-            color: #bb0911;
-            font-size: 11px;
-            margin-bottom: 3px;
-        }
-
-        .iban-numero {
-            font-family: monospace;
-            font-size: 13px;
-            letter-spacing: 1px;
-        }
-    </style>
+    <link rel="stylesheet" href="{{ resource_path('css/factura-pdf.css') }}">
 </head>
 
-<body>
+<body class="{{ $factura->rectifica_a_id ? 'rectificativa' : '' }}">
 
     {{-- ── CABECERA ── --}}
     <table class="header-table">
@@ -198,7 +18,7 @@
             <td class="header-emisor">
                 <div class="titulo-factura">FACTURA</div>
                 @if ($factura->rectifica_a_id)
-                    <div style="font-size: 16px; font-weight: bold; color: #bb0911">RECTIFICATIVA</div>
+                    <div class="subtitulo-rectificativa">RECTIFICATIVA</div>
                 @endif
                 <hr class="linea-roja">
                 <div class="emisor-datos">
@@ -216,7 +36,7 @@
         <tr>
             <td class="col-cliente">
                 <span class="seccion-titulo">DATOS CLIENTE</span>
-                <hr class="linea-roja" style="width: 100px;">
+                <hr class="linea-roja linea-corta">
                 <strong>{{ $cliente->nombre }}</strong><br>
                 @if ($cliente->nif_cif)
                     {{ $cliente->nif_cif }}<br>
@@ -291,17 +111,17 @@
             <tr>
                 <td class="td-concepto">BASE IMPONIBLE</td>
                 <td class="td-porcentaje"></td>
-                <td class="td-valor">{{ number_format($correctos['subtotal'], 2) }}€</td>
+                <td class="td-valor">{{ number_format($correctos['subtotal'], 2) }} €</td>
             </tr>
             <tr>
                 <td class="td-concepto">IVA</td>
-                <td class="td-porcentaje">{{ number_format($factura->iva_porcentaje, 0) }}</td>
+                <td class="td-porcentaje">{{ number_format($factura->iva_porcentaje, 0) }}%</td>
                 <td class="td-valor">{{ number_format($correctos['iva_monto'], 2) }} €</td>
             </tr>
             <tr>
                 <td class="td-concepto">IRPF</td>
                 <td class="td-porcentaje">{{ number_format($factura->irpf_porcentaje, 0) }}%</td>
-                <td class="td-valor">{{ number_format($correctos['irpf_monto'], 2) }} €</td>
+                <td class="td-valor">{{ number_format(-$correctos['irpf_monto'], 2) }} €</td>
             </tr>
             <tr class="fila-total">
                 <td class="td-concepto">IMPORTE TOTAL</td>
@@ -316,7 +136,7 @@
 
     {{-- ── IMPORTES ── --}}
     <table class="tabla-importes">
-        @if ($factura->iva_monto != 0 || $factura->irfp_monto != 0)
+        @if ($factura->iva_monto != 0 || $factura->irpf_monto != 0)
             <tr>
                 <td class="td-concepto">BASE IMPONIBLE</td>
                 <td class="td-porcentaje"></td>
@@ -329,11 +149,11 @@
                     <td class="td-valor">{{ number_format($factura->iva_monto, 2) }} €</td>
                 </tr>
             @endif
-            @if ($factura->irfp_monto != 0)
+            @if ($factura->irpf_monto != 0)
                 <tr>
                     <td class="td-concepto">IRPF</td>
                     <td class="td-porcentaje">{{ number_format($factura->irpf_porcentaje, 0) }}%</td>
-                    <td class="td-valor">{{ number_format($factura->irpf_monto, 2) }} €</td>
+                    <td class="td-valor">{{ number_format(-$factura->irpf_monto, 2) }} €</td>
                 </tr>
             @endif
         @endif
@@ -349,11 +169,14 @@
     </table>
 
     {{-- ── FOOTER ── --}}
-    <div class="footer-iban">
-        <hr class="linea-roja">
-        <div class="iban-titulo">Nº CUENTA PARA EL INGRESO</div>
-        <div class="iban-numero">ES83 2100 5700 0502 0015 7257</div>
-    </div>
+    {{-- En una anulación el importe correcto es 0: no hay nada que ingresar --}}
+    @if ($factura->importesCorrectos()['monto'] > 0)
+        <div class="footer-iban">
+            <hr class="linea-roja">
+            <div class="iban-titulo">Nº CUENTA PARA EL INGRESO</div>
+            <div class="iban-numero">ES83 2100 5700 0502 0015 7257</div>
+        </div>
+    @endif
 
 </body>
 
