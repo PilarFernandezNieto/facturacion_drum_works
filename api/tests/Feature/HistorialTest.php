@@ -176,4 +176,44 @@ class HistorialTest extends TestCase
         $this->assertEquals(80.00, (float) $porMes['2025-12']['total_cobrado']);
         $this->assertEquals(90.00, (float) $porMes['2026-01']['total_cobrado']);
     }
+
+    public function test_las_rectificativas_salen_en_su_columna_y_en_su_mes(): void
+    {
+        // Preparar
+        $user = User::factory()->create();
+        $cliente = $this->bolo();
+        $this->facturaB($cliente, '2026-01-10', 200, 'pendiente');
+
+        Factura::factory()->create([
+            'cliente_id' => $cliente->id,
+            'serie' => 'R',
+            'numero' => 1,
+            'subtotal' => -30,
+            'iva_porcentaje' => 0,
+            'iva_monto' => 0,
+            'irpf_porcentaje' => 0,
+            'irpf_monto' => 0,
+            'monto' => -30,
+            'concepto' => 'Rectificación',
+            'estado' => 'pendiente',
+            'fecha_emision' => '2026-02-05'
+        ]);
+
+        // Actuar
+        $respuesta = $this->actingAs($user)
+            ->getJson("/api/facturas/historial")
+            ->assertOk()
+            ->json();
+
+        // Comprobar
+
+        $porMes = array_column($respuesta, null, 'mes');
+        dump($respuesta);
+        $this->assertEquals(0, (float) $porMes['2026-01']['total_rectificativas']);
+        $this->assertEquals(200, (float) $porMes['2026-01']['total_facturado']);
+
+        $this->assertEquals(-30, (float) $porMes['2026-02']['total_rectificativas']);
+        $this->assertEquals(0, (float) $porMes['2026-02']['total_bolos']);
+        $this->assertEquals(-30, (float) $porMes['2026-02']['total_facturado']);
+    }
 }

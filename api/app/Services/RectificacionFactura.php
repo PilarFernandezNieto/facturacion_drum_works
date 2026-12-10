@@ -31,15 +31,6 @@ class RectificacionFactura
         // 2. Importes que valían hasta ahora
         $anteriores = $original->importesCorrectos();
 
-        // dump([
-        //     'subtotalCorrecto' => $subtotalCorrecto,
-        //     'ivaCorrecto' => $ivaCorrecto,
-        //     'irpfCorrecto' => $irpfCorrecto,
-        //     'totalCorrecto' => $totalCorrecto,
-        //     'anteriores' => $anteriores,
-        // ]);
-
-
         return DB::transaction(function () use (
             $original,
             $datos,

@@ -234,6 +234,7 @@ class FacturaController extends Controller
             SUM(CASE WHEN serie = 'C' THEN monto ELSE 0 END) as total_clases,
             SUM(CASE WHEN serie = 'B' THEN 1 ELSE 0 END) as bolos,
             SUM(CASE WHEN serie = 'B' THEN monto ELSE 0 END) as total_bolos,
+            SUM(CASE WHEN serie = 'R' THEN monto ELSE 0 END) as total_rectificativas,
             SUM(monto) as total_facturado,
             SUM(CASE WHEN estado = 'pagada' THEN monto ELSE 0 END) as total_cobrado
         ")
