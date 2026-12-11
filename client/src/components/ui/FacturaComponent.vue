@@ -1,5 +1,5 @@
 <script setup>
-import { useDescargarPDF } from "@/composables/useFacturas";
+import { useDescargarPDF } from '@/composables/useFacturas';
 
 defineProps({
   factura: {
@@ -8,15 +8,15 @@ defineProps({
   },
 });
 
-const emit = defineEmits(["toggle-estado", "eliminar", "editar"]);
+const emit = defineEmits(['toggle-estado', 'eliminar', 'editar', 'rectificar']);
 
 const { descargarPDF, descargando } = useDescargarPDF();
 
 function formatearFecha(fecha) {
-  return new Date(fecha).toLocaleDateString("es-ES", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
+  return new Date(fecha).toLocaleDateString('es-ES', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
   });
 }
 </script>
@@ -74,7 +74,7 @@ function formatearFecha(fecha) {
         "
         class="inline-block px-2 py-1 rounded-full text-xs font-bold cursor-pointer disabled:cursor-not-allowed hover:opacity-80 transition whitespace-nowrap"
       >
-        {{ factura.estado === "pendiente" ? "PDTE" : "PAGADA" }}
+        {{ factura.estado === 'pendiente' ? 'PDTE' : 'PAGADA' }}
       </button>
     </div>
 
@@ -93,12 +93,22 @@ function formatearFecha(fecha) {
       >
         {{
           descargando
-            ? "..."
-            : factura.situacion === "borrador"
-              ? "Emitir PDF"
-              : "PDF"
+            ? '...'
+            : factura.situacion === 'borrador'
+              ? 'Emitir PDF'
+              : 'PDF'
         }}
       </button>
+
+      <button
+        v-if="factura.situacion === 'emitida' && factura.serie !== 'R'"
+        @click="emit('rectificar', factura)"
+        class="text-amber-600 hover:bg-amber-50 px-2 py-1 rounded border border-amber-600/20 text-xs font-bold transition"
+        title="Crear una factura rectificativa"
+      >
+        Rectif.
+      </button>
+
       <button
         v-if="factura.situacion === 'borrador' && factura.serie === 'B'"
         @click="emit('editar', factura)"

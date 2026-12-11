@@ -1,19 +1,21 @@
 <script setup>
-import { ref } from "vue";
-import { useRoute } from "vue-router";
-import ApplicationLogo from "@/components/ApplicationLogo.vue";
-import AppNavLink from "../links/AppNavLink.vue";
+import { ref } from 'vue';
+import { useRoute } from 'vue-router';
+import ApplicationLogo from '@/components/ApplicationLogo.vue';
+import AppNavLink from '../links/AppNavLink.vue';
 
 defineProps({
   open: { type: Boolean, default: false },
 });
 
-defineEmits(["logout", "close"]);
+defineEmits(['logout', 'close']);
 
 const route = useRoute();
-const clientesAbierto = ref(route.name === "alumnos" || route.name === "bolos");
+const clientesAbierto = ref(route.name === 'alumnos' || route.name === 'bolos');
 const facturasAbierto = ref(
-  route.name === "facturas-clases" || route.name === "facturas-bolos",
+  route.name === 'facturas-clases' ||
+    route.name === 'facturas-bolos' ||
+    route.name === 'facturas-rectificativas',
 );
 </script>
 
@@ -99,7 +101,8 @@ const facturasAbierto = ref(
           :class="[
             'w-full flex items-center justify-between px-4 py-3 rounded-lg text-slate-600 hover:bg-principal-100 hover:text-white transition',
             (route.name === 'facturas-clases' ||
-              route.name === 'facturas-bolos') &&
+              route.name === 'facturas-bolos' ||
+              route.name === 'facturas-rectificativas') &&
               'border border-principal  text-slate-800 font-semibold',
           ]"
         >
@@ -128,6 +131,12 @@ const facturasAbierto = ref(
           </AppNavLink>
           <AppNavLink :to="{ name: 'facturas-bolos' }" @click="$emit('close')">
             Bolos
+          </AppNavLink>
+          <AppNavLink
+            :to="{ name: 'facturas-rectificativas' }"
+            @click="$emit('close')"
+          >
+            Rectificativas
           </AppNavLink>
         </div>
       </div>

@@ -19,7 +19,7 @@ class FacturaController extends Controller
 {
     public function index()
     {
-        return response()->json(Factura::with('cliente')->orderBy('fecha_emision', 'desc')->get());
+        return response()->json(Factura::with(['cliente', 'rectificada', 'rectificativas'])->orderBy('fecha_emision', 'desc')->get());
     }
 
     /**

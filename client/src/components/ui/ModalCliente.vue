@@ -1,11 +1,11 @@
 <script setup>
-import { reactive, computed, watch } from "vue";
+import { reactive, computed, watch } from 'vue';
 import {
   useAgregarCliente,
   useActualizarCliente,
-} from "@/composables/useClientes";
-import { notifyError, toast } from "@/utils/swal";
-import PrimaryButton from "@/components/buttons/PrimaryButton.vue";
+} from '@/composables/useClientes';
+import { notifyError, toast } from '@/utils/swal';
+import PrimaryButton from '@/components/buttons/PrimaryButton.vue';
 
 const props = defineProps({
   cliente: {
@@ -14,28 +14,28 @@ const props = defineProps({
   },
   tipoDefault: {
     type: String,
-    default: "alumno", // pre-rellena el tipo según la sección desde la que se abre
+    default: 'alumno', // pre-rellena el tipo según la sección desde la que se abre
   },
 });
 
-const emit = defineEmits(["close"]);
+const emit = defineEmits(['close']);
 
 const { mutateAsync: agregar } = useAgregarCliente();
 const { mutateAsync: actualizar } = useActualizarCliente();
 
 const formulario = reactive({
   id: null,
-  nombre: "",
-  nif_cif: "",
-  email: "",
-  telefono: "",
-  direccion: "",
-  codigo_postal: "",
-  localidad: "",
-  provincia: "",
-  curso: "",
+  nombre: '',
+  nif_cif: '',
+  email: '',
+  telefono: '',
+  direccion: '',
+  codigo_postal: '',
+  localidad: '',
+  provincia: '',
+  curso: '',
   cuota_mensual: 0,
-  tipo: "alumno",
+  tipo: 'alumno',
   activo: true,
 });
 
@@ -56,15 +56,15 @@ watch(
 
 function resetFormulario() {
   formulario.id = null;
-  formulario.nombre = "";
-  formulario.nif_cif = "";
-  formulario.email = "";
-  formulario.telefono = "";
-  formulario.direccion = "";
-  formulario.codigo_postal = "";
-  formulario.localidad = "";
-  formulario.provincia = "";
-  formulario.curso = "";
+  formulario.nombre = '';
+  formulario.nif_cif = '';
+  formulario.email = '';
+  formulario.telefono = '';
+  formulario.direccion = '';
+  formulario.codigo_postal = '';
+  formulario.localidad = '';
+  formulario.provincia = '';
+  formulario.curso = '';
   formulario.cuota_mensual = 0;
   formulario.tipo = props.tipoDefault;
   formulario.activo = true;
@@ -74,25 +74,28 @@ async function guardar() {
   try {
     if (editando.value) {
       await actualizar({ id: formulario.id, datos: formulario });
-      toast("Cliente actualizado");
+      toast('Cliente actualizado');
     } else {
       await agregar(formulario);
-      toast("Cliente creado");
+      toast('Cliente creado');
     }
-    emit("close");
+    emit('close');
   } catch (error) {
     const status = error.response?.status;
     const msg =
-      status === 422 ? "Revisa los campos del formulario" :
-      status === 409 ? "Este cliente ya existe" :
-      status >= 500 ? "Error del servidor. Intenta más tarde" :
-      "No se pudo guardar el cliente";
-    notifyError("Error al guardar", msg);
+      status === 422
+        ? 'Revisa los campos del formulario'
+        : status === 409
+          ? 'Este cliente ya existe'
+          : status >= 500
+            ? 'Error del servidor. Intenta más tarde'
+            : 'No se pudo guardar el cliente';
+    notifyError('Error al guardar', msg);
   }
 }
 
 function cerrar() {
-  emit("close");
+  emit('close');
 }
 </script>
 
@@ -108,7 +111,7 @@ function cerrar() {
         class="p-5 border-b border-slate-100 flex justify-between items-center bg-slate-50 rounded-t-2xl shrink-0"
       >
         <h3 class="text-xl font-bold text-slate-800">
-          {{ editando ? "Editar Cliente" : "Nuevo Cliente" }}
+          {{ editando ? 'Editar Cliente' : 'Nuevo Cliente' }}
         </h3>
         <button
           @click="cerrar"
@@ -125,12 +128,10 @@ function cerrar() {
           <div class="grid grid-cols-12 gap-2">
             <!-- Tipo -->
             <div class="col-span-12">
-              <label class="block text-sm font-medium text-slate-700 mb-1">
-                Tipo de Cliente
-              </label>
+              <label> Tipo de Cliente </label>
               <select
                 v-model="formulario.tipo"
-                class="w-full px-4 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-principal-200"
+                class="focus:ring-principal-200"
               >
                 <option value="alumno">Alumno (Clases)</option>
                 <option value="bolo">Bolos (Conciertos)</option>
@@ -139,28 +140,28 @@ function cerrar() {
 
             <!-- Nombre -->
             <div class="col-span-12">
-              <label class="block text-sm font-medium text-slate-700 mb-1">
-                Nombre Completo / Razón Social
-              </label>
+              <label> Nombre Completo / Razón Social </label>
               <input
                 v-model="formulario.nombre"
                 type="text"
                 required
-                class="w-full px-4 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-principal-200"
+                class="focus:ring-principal-200"
               />
             </div>
 
             <!-- NIF / Cuota -->
             <div
-              :class="formulario.tipo === 'bolo' ? 'col-span-12' : 'col-span-12 lg:col-span-6'"
+              :class="
+                formulario.tipo === 'bolo'
+                  ? 'col-span-12'
+                  : 'col-span-12 lg:col-span-6'
+              "
             >
-              <label class="block text-sm font-medium text-slate-700 mb-1">
-                NIF / CIF
-              </label>
+              <label> NIF / CIF </label>
               <input
                 v-model="formulario.nif_cif"
                 type="text"
-                class="w-full px-4 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-principal-200 uppercase"
+                class="focus:ring-principal-200 uppercase"
               />
             </div>
 
@@ -168,15 +169,13 @@ function cerrar() {
               v-if="formulario.tipo === 'alumno'"
               class="col-span-12 lg:col-span-6 animate-in slide-in-from-top-2"
             >
-              <label class="block text-sm font-medium text-slate-700 mb-1">
-                Cuota Mensual (€)
-              </label>
+              <label> Cuota Mensual (€) </label>
               <input
                 v-model="formulario.cuota_mensual"
                 type="number"
                 step="0.01"
                 required
-                class="w-full px-4 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-principal-200 font-mono"
+                class="focus:ring-principal-200 font-mono"
               />
             </div>
 
@@ -185,13 +184,11 @@ function cerrar() {
               v-if="formulario.tipo === 'alumno'"
               class="col-span-12 animate-in slide-in-from-top-2"
             >
-              <label class="block text-sm font-medium text-slate-700 mb-1">
-                Curso / Grupo
-              </label>
+              <label> Curso / Grupo </label>
               <input
                 v-model="formulario.curso"
                 type="text"
-                class="w-full px-4 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-principal-200"
+                class="focus:ring-principal-200"
               />
             </div>
 
@@ -228,13 +225,11 @@ function cerrar() {
 
             <!-- Dirección -->
             <div class="col-span-12">
-              <label class="block text-sm font-medium text-slate-700 mb-1">
-                Dirección Fiscal / Postal
-              </label>
+              <label> Dirección Fiscal / Postal </label>
               <input
                 v-model="formulario.direccion"
                 type="text"
-                class="w-full px-4 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-principal-200"
+                class="focus:ring-principal-200"
               />
             </div>
 
@@ -246,7 +241,7 @@ function cerrar() {
               <input
                 v-model="formulario.codigo_postal"
                 type="text"
-                class="w-full px-4 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-principal-200"
+                class="focus:ring-principal-200"
               />
             </div>
 
@@ -257,7 +252,7 @@ function cerrar() {
               <input
                 v-model="formulario.localidad"
                 type="text"
-                class="w-full px-4 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-principal-200"
+                class="focus:ring-principal-200"
               />
             </div>
 
@@ -268,7 +263,7 @@ function cerrar() {
               <input
                 v-model="formulario.provincia"
                 type="text"
-                class="w-full px-4 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-principal-200"
+                class="focus:ring-principal-200"
               />
             </div>
 
@@ -280,7 +275,7 @@ function cerrar() {
               <input
                 v-model="formulario.email"
                 type="email"
-                class="w-full px-4 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-principal-200"
+                class="focus:ring-principal-200"
               />
             </div>
 
@@ -291,7 +286,7 @@ function cerrar() {
               <input
                 v-model="formulario.telefono"
                 type="text"
-                class="w-full px-4 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-principal-200"
+                class="focus:ring-principal-200"
               />
             </div>
           </div>

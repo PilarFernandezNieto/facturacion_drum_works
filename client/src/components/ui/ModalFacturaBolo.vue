@@ -1,13 +1,13 @@
 <script setup>
-import { reactive, computed } from "vue";
-import { useClientes } from "@/composables/useClientes";
+import { reactive, computed } from 'vue';
+import { useClientes } from '@/composables/useClientes';
 import {
   useGuardarBolo,
   useActualizarBorrador,
-} from "@/composables/useFacturas";
-import { notifyError, toast } from "@/utils/swal";
+} from '@/composables/useFacturas';
+import { notifyError, toast } from '@/utils/swal';
 
-const emit = defineEmits(["close"]);
+const emit = defineEmits(['close']);
 const props = defineProps({
   factura: {
     type: Object,
@@ -22,14 +22,14 @@ const { mutateAsync: guardarBolo } = useGuardarBolo();
 const { mutateAsync: actualizarBorrador } = useActualizarBorrador();
 
 const formulario = reactive({
-  cliente_id: "",
+  cliente_id: '',
   subtotal: 0,
   iva_porcentaje: 10,
   irpf_porcentaje: 15,
   aplicar_irpf: true,
-  concepto: "",
-  fecha_evento: "",
-  fecha_emision: new Date().toISOString().split("T")[0],
+  concepto: '',
+  fecha_evento: '',
+  fecha_emision: new Date().toISOString().split('T')[0],
 });
 if (props.factura) {
   formulario.cliente_id = props.factura.cliente_id;
@@ -40,7 +40,7 @@ if (props.factura) {
     formulario.irpf_porcentaje = props.factura.irpf_porcentaje;
   }
   formulario.concepto = props.factura.concepto;
-  formulario.fecha_evento = props.factura.fecha_evento ?? "";
+  formulario.fecha_evento = props.factura.fecha_evento ?? '';
   formulario.fecha_emision = props.factura.fecha_emision;
 }
 
@@ -54,16 +54,16 @@ const totalBolo = computed(() => {
 });
 
 const clientesBolo = computed(() =>
-  clientes.value.filter((e) => e.tipo === "bolo"),
+  clientes.value.filter((e) => e.tipo === 'bolo'),
 );
 
 function limpiarFormulario() {
-  formulario.cliente_id = "";
+  formulario.cliente_id = '';
   formulario.subtotal = 0;
   formulario.aplicar_irpf = true;
-  formulario.concepto = "";
-  formulario.fecha_evento = "";
-  formulario.fecha_emision = new Date().toISOString().split("T")[0];
+  formulario.concepto = '';
+  formulario.fecha_evento = '';
+  formulario.fecha_emision = new Date().toISOString().split('T')[0];
 }
 
 async function guardar() {
@@ -74,26 +74,26 @@ async function guardar() {
   try {
     if (esEdicion.value) {
       await actualizarBorrador({ id: props.factura.id, datos });
-      toast("Borrador actualizado");
+      toast('Borrador actualizado');
     } else {
       await guardarBolo(datos);
-      toast("Borrador B generado con éxito");
+      toast('Borrador B generado con éxito');
     }
     limpiarFormulario();
-    emit("close");
+    emit('close');
   } catch {
     notifyError(
-      "Error",
+      'Error',
       esEdicion.valu
-        ? "No se pudo actualizar el borrador"
-        : "Error al crear el borrador",
+        ? 'No se pudo actualizar el borrador'
+        : 'Error al crear el borrador',
     );
   }
 }
 
 function cerrar() {
   limpiarFormulario();
-  emit("close");
+  emit('close');
 }
 </script>
 
@@ -111,8 +111,8 @@ function cerrar() {
         <h3 class="text-xl font-bold text-slate-800">
           {{
             esEdicion
-              ? "Editar borrador (serie B)"
-              : "Nueva factura de Bolo (Serie B)"
+              ? 'Editar borrador (serie B)'
+              : 'Nueva factura de Bolo (Serie B)'
           }}
         </h3>
         <button
@@ -130,13 +130,11 @@ function cerrar() {
           <div class="grid grid-cols-12 gap-4">
             <!-- Cliente -->
             <div class="col-span-12">
-              <label class="block text-sm font-medium text-slate-700 mb-1">
-                Cliente (Entidad/Organizador)
-              </label>
+              <label> Cliente (Entidad/Organizador) </label>
               <select
                 v-model="formulario.cliente_id"
                 required
-                class="w-full px-4 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-purple-500"
+                class="focus:ring-purple-500"
               >
                 <option value="" disabled>Selecciona un cliente...</option>
                 <option
@@ -159,63 +157,53 @@ function cerrar() {
 
             <!-- Concepto -->
             <div class="col-span-12">
-              <label class="block text-sm font-medium text-slate-700 mb-1">
-                Concepto
-              </label>
+              <label> Concepto </label>
               <textarea
                 v-model="formulario.concepto"
                 required
                 rows="2"
                 placeholder="Ej: Concierto de Los Commodoros en La Puerta de Cimadevilla..."
-                class="w-full px-4 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-purple-500 resize-none"
+                class="focus:ring-purple-500 resize-none"
               />
             </div>
 
             <!-- Fecha evento -->
             <div class="col-span-12 lg:col-span-6">
-              <label class="block text-sm font-medium text-slate-700 mb-1">
-                Fecha
-              </label>
+              <label> Fecha </label>
               <input
                 v-model="formulario.fecha_evento"
                 type="date"
                 required
-                class="w-full px-4 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-purple-500"
+                class="focus:ring-purple-500"
               />
             </div>
 
             <!-- Fecha emisión -->
             <div class="col-span-12 lg:col-span-6">
-              <label class="block text-sm font-medium text-slate-700 mb-1">
-                Fecha Emisión
-              </label>
+              <label> Fecha Emisión </label>
               <input
                 v-model="formulario.fecha_emision"
                 type="date"
                 required
-                class="w-full px-4 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-purple-500"
+                class="focus:ring-purple-500"
               />
             </div>
 
             <!-- Base imponible -->
             <div class="col-span-12 lg:col-span-6">
-              <label class="block text-sm font-medium text-slate-700 mb-1">
-                Base Imponible (€)
-              </label>
+              <label> Base Imponible (€) </label>
               <input
                 v-model="formulario.subtotal"
                 type="number"
                 step="0.01"
                 required
-                class="w-full px-4 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-purple-500 font-mono font-bold"
+                class="focus:ring-purple-500 font-mono font-bold"
               />
             </div>
 
             <!-- Cálculo fiscal -->
             <div class="col-span-12 lg:col-span-6">
-              <label class="block text-sm font-medium text-slate-700 mb-1">
-                Cálculo Fiscal
-              </label>
+              <label> Cálculo Fiscal </label>
               <div
                 class="text-xs text-slate-500 bg-slate-50 p-2 rounded border border-slate-100 h-10 flex items-center gap-3"
               >
@@ -267,8 +255,8 @@ function cerrar() {
             >
               {{
                 esEdicion
-                  ? "Guardar Cambios del borrador"
-                  : "Crear Borrador Serie B"
+                  ? 'Guardar Cambios del borrador'
+                  : 'Crear Borrador Serie B'
               }}
             </button>
           </div>

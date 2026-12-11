@@ -1,17 +1,17 @@
 <script setup>
-import { reactive, ref, watchEffect } from "vue";
-import { useRouter, useRoute } from "vue-router";
-import { useAuthStore } from "@/stores/auth";
-import InputError from "@/components/InputError.vue";
-import ApplicationLogo from "@/components/ApplicationLogo.vue";
-import PrimaryButton from "@/components/buttons/PrimaryButton.vue";
+import { reactive, ref, watchEffect } from 'vue';
+import { useRouter, useRoute } from 'vue-router';
+import { useAuthStore } from '@/stores/auth';
+import InputError from '@/components/InputError.vue';
+import ApplicationLogo from '@/components/ApplicationLogo.vue';
+import PrimaryButton from '@/components/buttons/PrimaryButton.vue';
 
 const authStore = useAuthStore();
 const router = useRouter();
 
 const form = reactive({
-  email: "",
-  password: "",
+  email: '',
+  password: '',
 });
 
 const processing = ref(false);
@@ -46,9 +46,7 @@ const handleLogin = async () => await authStore.login(processing, errors, form);
 
       <form @submit.prevent="handleLogin" novalidate class="space-y-6">
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1"
-            >Correo Electrónico</label
-          >
+          <label>Correo Electrónico</label>
           <input
             v-model="form.email"
             type="email"
@@ -60,9 +58,7 @@ const handleLogin = async () => await authStore.login(processing, errors, form);
         </div>
 
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1"
-            >Contraseña</label
-          >
+          <label>Contraseña</label>
           <input
             v-model="form.password"
             type="password"
@@ -81,7 +77,7 @@ const handleLogin = async () => await authStore.login(processing, errors, form);
         </div>
 
         <PrimaryButton type="submit" :disabled="processing" class="w-full">
-          {{ processing ? "Iniciando sesión..." : "Iniciar Sesión" }}
+          {{ processing ? 'Iniciando sesión...' : 'Iniciar Sesión' }}
         </PrimaryButton>
       </form>
       <!-- 

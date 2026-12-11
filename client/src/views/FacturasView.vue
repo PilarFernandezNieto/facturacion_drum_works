@@ -1,6 +1,6 @@
 <script setup>
-import { ref, computed } from "vue";
-import { useRoute } from "vue-router";
+import { ref, computed } from 'vue';
+import { useRoute } from 'vue-router';
 
 import {
   useFacturas,
@@ -9,14 +9,15 @@ import {
   useCambiarEstado,
   useDescargarPDFMasivo,
   nombreMes,
-} from "@/composables/useFacturas";
-import { usePaginacion } from "@/composables/usePaginacion";
+} from '@/composables/useFacturas';
+import { usePaginacion } from '@/composables/usePaginacion';
 
-import { confirmDialog, notifyError, toast } from "@/utils/swal";
-import ScreenLoader from "@/components/ui/ScreenLoader.vue";
-import ModalFacturaBolo from "@/components/ui/ModalFacturaBolo.vue";
-import FacturaComponent from "@/components/ui/FacturaComponent.vue";
-import PaginacionComponent from "@/components/ui/PaginacionComponent.vue";
+import { confirmDialog, notifyError, toast } from '@/utils/swal';
+import ScreenLoader from '@/components/ui/ScreenLoader.vue';
+import ModalFacturaBolo from '@/components/ui/ModalFacturaBolo.vue';
+import FacturaComponent from '@/components/ui/FacturaComponent.vue';
+import PaginacionComponent from '@/components/ui/PaginacionComponent.vue';
+import ModalRectificar from '@/components/ui/ModalRectificar.vue';
 
 const route = useRoute();
 const { facturas, isLoading } = useFacturas();
@@ -28,17 +29,30 @@ const { descargarMasivo, descargando: descargandoZip } =
   useDescargarPDFMasivo();
 
 const serie = computed(() => route.meta.serie);
-const titulo = computed(() =>
-  serie.value === "C" ? "Facturas de Clases" : "Facturas de Bolos",
-);
-const subtitulo = computed(() =>
-  serie.value === "C"
-    ? "Ingresos por cuotas mensuales de alumnos (Serie C)."
-    : "Ingresos por conciertos y actuaciones (Serie B).",
-);
+
+const TEXTOS_SERIE = {
+  C: {
+    titulo: 'Facturas de Clases',
+    subtitulo: 'Ingresos por cuotas mensuales de alumnos (serie C)',
+    zip: 'clases',
+  },
+  B: {
+    titulo: 'Facturas de Bolos',
+    subtitulo: 'Ingresos por conciertos y actuaciones (serie B)',
+    zip: 'bolos',
+  },
+  R: {
+    titulo: 'Facturas Rectificativas',
+    subtitulo: 'Correcciones de facturas ya emitidas (serie R)',
+    zip: 'rectificativas',
+  },
+};
+const titulo = computed(() => TEXTOS_SERIE[serie.value].titulo);
+const subtitulo = computed(() => TEXTOS_SERIE[serie.value].subtitulo);
 
 const mostrarModalBolo = ref(false);
 const facturaEnEdicion = ref(null);
+const facturaARectificar = ref(null);
 
 function editarBorrador(factura) {
   facturaEnEdicion.value = factura;
@@ -50,8 +64,8 @@ function cerrarModalBolo() {
 }
 
 // Filtros de UI
-const filtroMes = ref("");
-const filtroEstado = ref("");
+const filtroMes = ref('');
+const filtroEstado = ref('');
 
 const mesesDisponibles = computed(() => {
   const meses = new Set();
@@ -60,7 +74,7 @@ const mesesDisponibles = computed(() => {
     .forEach((f) => {
       const d = new Date(f.fecha_emision);
       meses.add(
-        `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`,
+        `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`,
       );
     });
   return Array.from(meses).sort().reverse();
@@ -73,7 +87,7 @@ const facturasFiltradas = computed(() => {
       const matchEstado =
         !filtroEstado.value || f.estado === filtroEstado.value;
       const d = new Date(f.fecha_emision);
-      const mesAnio = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+      const mesAnio = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
       const matchMes = !filtroMes.value || mesAnio === filtroMes.value;
       return matchEstado && matchMes;
     })
@@ -91,52 +105,52 @@ const { paginado, pagina, totalPaginas, paginas, desde, hasta, total, irA } =
 
 async function descargarZip() {
   if (!facturasFiltradas.value.length) return;
-  const etiqueta = filtroMes.value ? nombreMes(filtroMes.value) : "todas";
-  const nombreZip = `facturas-${serie.value === "C" ? "clases" : "bolos"}-${etiqueta}.zip`;
+  const etiqueta = filtroMes.value ? nombreMes(filtroMes.value) : 'todas';
+  const nombreZip = `facturas-${TEXTOS_SERIE[serie.value].zip}-${etiqueta}.zip`;
   try {
     await descargarMasivo(facturasFiltradas.value, nombreZip);
   } catch {
-    notifyError("Error", "No se pudieron descargar los PDFs.");
+    notifyError('Error', 'No se pudieron descargar los PDFs.');
   }
 }
 
 async function generarMasiva() {
   const result = await confirmDialog(
-    "Generar Facturas de Clases",
-    "Se generarán las facturas del mes actual para todos los alumnos. ¿Continuar?",
-    "info",
+    'Generar Facturas de Clases',
+    'Se generarán las facturas del mes actual para todos los alumnos. ¿Continuar?',
+    'info',
   );
   if (!result.isConfirmed) return;
   try {
     const r = await generarMasivaFn();
     toast(r.mensaje);
   } catch {
-    notifyError("Error", "No se pudieron generar las facturas.");
+    notifyError('Error', 'No se pudieron generar las facturas.');
   }
 }
 
 async function eliminarBorrador(id) {
   const result = await confirmDialog(
-    "¿Eliminar borrador?",
-    "¿Estás seguro de eliminar este borrador permanentemente?",
-    "warning",
+    '¿Eliminar borrador?',
+    '¿Estás seguro de eliminar este borrador permanentemente?',
+    'warning',
   );
   if (!result.isConfirmed) return;
   try {
     await eliminarFn(id);
-    toast("Borrador eliminado");
+    toast('Borrador eliminado');
   } catch {
-    notifyError("Error", "No se pudo eliminar.");
+    notifyError('Error', 'No se pudo eliminar.');
   }
 }
 
 async function toggleEstado(factura) {
-  const nuevoEstado = factura.estado === "pendiente" ? "pagada" : "pendiente";
+  const nuevoEstado = factura.estado === 'pendiente' ? 'pagada' : 'pendiente';
   try {
     await cambiarEstadoFn({ id: factura.id, nuevoEstado });
     toast(`Factura marcada como ${nuevoEstado}`);
   } catch {
-    notifyError("Error", "No se pudo cambiar el estado.");
+    notifyError('Error', 'No se pudo cambiar el estado.');
   }
 }
 </script>
@@ -260,6 +274,7 @@ async function toggleEstado(factura) {
         @toggle-estado="toggleEstado"
         @eliminar="eliminarBorrador"
         @editar="editarBorrador"
+        @rectificar="(f) => (facturaARectificar = f)"
       />
 
       <div v-if="!total" class="px-6 py-12 text-center text-slate-400">
@@ -282,6 +297,13 @@ async function toggleEstado(factura) {
       v-if="mostrarModalBolo"
       :factura="facturaEnEdicion"
       @close="cerrarModalBolo"
+    />
+
+    <!-- Modal rectificar -->
+    <ModalRectificar
+      v-if="facturaARectificar"
+      :factura="facturaARectificar"
+      @close="facturaARectificar = null"
     />
   </div>
 </template>
