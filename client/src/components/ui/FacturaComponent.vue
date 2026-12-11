@@ -1,13 +1,31 @@
 <script setup>
 import { useDescargarPDF } from '@/composables/useFacturas';
+import { computed } from 'vue';
 
-defineProps({
+const props = defineProps({
   factura: {
     type: Object,
     required: true,
   },
 });
 
+// Texto que enlaza una factura original con su rectificativa
+const textoRectificativa = computed(() => {
+  const r = props.factura.rectificativas?.[0];
+  if (!r) return null;
+  return r.codigo ? `Rectificada por ${r.codigo}` : `Rectificativa en borrador`;
+});
+
+// Una rectificativa negativa es una devolución de dinero al cliente
+const esDevolucion = computed(
+  () => props.factura.serie === 'R' && Number(props.factura.monto) < 0,
+);
+
+const etiquetaEstado = computed(() => {
+  const pendiente = props.factura.estado === 'pendiente';
+  if (esDevolucion.value) return pendiente ? 'DEVOLVER' : 'DEVUELTA';
+  return pendiente ? 'PDTE.' : 'PAGADA';
+});
 const emit = defineEmits(['toggle-estado', 'eliminar', 'editar', 'rectificar']);
 
 const { descargarPDF, descargando } = useDescargarPDF();
@@ -37,6 +55,16 @@ function formatearFecha(fecha) {
       <span v-else class="font-mono font-bold text-slate-900 text-sm">{{
         factura.codigo
       }}</span>
+      <span
+        v-if="factura.serie === 'R' && factura.rectificada"
+        class="block text-[10px] text-slate-400"
+        >Rectifica {{ factura.rectificada.codigo }}</span
+      >
+      <span
+        v-else-if="textoRectificativa"
+        class="block text-[10px] text-amber-600"
+        >{{ textoRectificativa }}</span
+      >
     </div>
 
     <!-- Cliente / Concepto · col-span-3 -->
@@ -73,8 +101,9 @@ function formatearFecha(fecha) {
             : 'bg-emerald-100 text-emerald-700'
         "
         class="inline-block px-2 py-1 rounded-full text-xs font-bold cursor-pointer disabled:cursor-not-allowed hover:opacity-80 transition whitespace-nowrap"
+        title="esDevolucion ? 'Rectificativa negativa: dinero a devolver al cliente' : null"
       >
-        {{ factura.estado === 'pendiente' ? 'PDTE' : 'PAGADA' }}
+        {{ etiquetaEstado }}
       </button>
     </div>
 
