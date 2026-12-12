@@ -66,7 +66,7 @@ async function guardar() {
 </script>
 <template>
   <div
-    class="fixed inset-0 bg-slate-900-50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4 z-50"
+    class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4 z-50"
   >
     <div
       class="bg-white rounded-t-2xl sm:rounded-2xl w-full sm:w-[90%] lg:w-[55%] shadow-2xl max-h-[95vh] flex flex-col"
