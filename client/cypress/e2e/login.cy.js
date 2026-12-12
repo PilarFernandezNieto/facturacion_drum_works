@@ -1,5 +1,5 @@
 describe('Login', () => {
-  beforesEach(() => {
+  beforeEach(() => {
     cy.reiniciarBD();
   });
   it('muestra el formulario', () => {

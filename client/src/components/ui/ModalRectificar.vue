@@ -122,7 +122,7 @@ async function guardar() {
                 v-model="formulario.metodo_rectificacion"
                 class="focus:ring-purple-500"
               >
-                <option value="sutitucion">
+                <option value="sustitucion">
                   Sustitución (muestra los importes correctos)
                 </option>
                 <option value="diferencias">

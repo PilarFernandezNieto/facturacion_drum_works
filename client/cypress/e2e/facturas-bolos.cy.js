@@ -1,25 +1,3 @@
-function crearBorrador() {
-  cy.visit('/facturas/bolos');
-
-  cy.contains('button', 'Nueva Factura Bolo').click();
-
-  cy.contains('label', 'Cliente (Entidad/').parent().find('select').select(1);
-  cy.contains('label', 'Concepto')
-    .parent()
-    .find('textarea')
-    .type('Concierto de prueba');
-  cy.contains('label', 'Fecha').parent().find('input').type('2026-11-20');
-  cy.contains('label', 'Base Imponible')
-    .parent()
-    .find('input')
-    .clear()
-    .type('500');
-
-  cy.contains('475.00 €').should('be.visible');
-
-  cy.contains('button', 'Crear Borrador Serie B').click();
-}
-
 describe('Facturas de bolos', () => {
   beforeEach(() => {
     cy.reiniciarBD();
@@ -28,7 +6,7 @@ describe('Facturas de bolos', () => {
 
   it('crea un borrador con su IVA e IRPF', () => {
     cy.visit('/facturas/bolos');
-    crearBorrador();
+    cy.crearBorradorBolo();
     cy.contains('Borrador B generado con éxito').should('be.visible');
     cy.contains('[data-cy="fila-factura"]', 'Sala de Pruebas')
       .should('contain', 'BORRADOR')
@@ -38,7 +16,7 @@ describe('Facturas de bolos', () => {
   it('emite el borrador y lo marca como pagado', () => {
     const anio = new Date().getFullYear();
 
-    crearBorrador();
+    cy.crearBorradorBolo();
 
     cy.contains('[data-cy="fila-factura"]', 'Sala de Pruebas')
       .contains('button', 'Emitir PDF')
@@ -65,5 +43,17 @@ describe('Facturas de bolos', () => {
     );
   });
 
-  it('generación mensual', () => {});
+  it('crea un borrador sin IRPF', () => {
+    cy.crearBorradorBolo(false);
+    cy.contains('Borrador B generado con éxito').should('be.visible');
+
+    cy.contains('[data-cy="fila-factura"]', 'Sala de Pruebas')
+      .should('contain', '550.00€')
+      .find('button[title="Editar borrador"]')
+      .click();
+    cy.contains('label', 'IRPF')
+      .find('input[type="checkbox"]')
+      .should('not.be.checked');
+    cy.contains('550.00 €').should('be.visible');
+  });
 });
