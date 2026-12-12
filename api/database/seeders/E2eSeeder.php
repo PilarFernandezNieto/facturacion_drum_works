@@ -21,5 +21,15 @@ class E2eSeeder extends Seeder
             'tipo' => 'bolo',
             'telefono' => '600000000',
         ]);
+
+        Cliente::factory()->create([
+            'nombre' => 'Alumna Activa',
+            'cuota_mensual' => 60
+        ]);
+
+        Cliente::factory()->create([
+            'nombre' => 'Alumno Inactivo',
+            'activo' => false
+        ]);
     }
 }

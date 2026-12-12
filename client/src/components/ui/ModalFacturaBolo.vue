@@ -84,7 +84,7 @@ async function guardar() {
   } catch {
     notifyError(
       'Error',
-      esEdicion.valu
+      esEdicion.value
         ? 'No se pudo actualizar el borrador'
         : 'Error al crear el borrador',
     );

@@ -43,6 +43,7 @@ function formatearFecha(fecha) {
   <!-- DESKTOP: grid de 12 columnas alineado con la cabecera               -->
   <!-- MÓVIL:   flex column con dos filas internas                         -->
   <div
+    data-cy="fila-factura"
     class="border-b border-slate-100 hover:bg-slate-50/50 transition px-4 py-4 flex flex-col gap-2 md:grid md:grid-cols-12 md:gap-2 md:items-center md:py-3"
   >
     <!-- Código · col-span-2 -->
