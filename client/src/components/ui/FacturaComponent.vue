@@ -101,7 +101,11 @@ function formatearFecha(fecha) {
             : 'bg-emerald-100 text-emerald-700'
         "
         class="inline-block px-2 py-1 rounded-full text-xs font-bold cursor-pointer disabled:cursor-not-allowed hover:opacity-80 transition whitespace-nowrap"
-        title="esDevolucion ? 'Rectificativa negativa: dinero a devolver al cliente' : null"
+        :title="
+          esDevolucion
+            ? 'Rectificativa negativa: dinero a devolver al cliente'
+            : null
+        "
       >
         {{ etiquetaEstado }}
       </button>

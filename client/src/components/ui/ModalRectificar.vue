@@ -3,7 +3,8 @@ import { useRectificarFactura } from '@/composables/useFacturas';
 import { formatearEuros } from '@/composables/useHistorial';
 import { MOTIVOS_RECTIFICACION } from '@/utils/motivosRectificacion';
 import { notifyError, toast } from '@/utils/swal';
-import { reactive, computed } from 'vue';
+import { reactive, computed, ref } from 'vue';
+import InputError from '../InputError.vue';
 
 const emit = defineEmits(['close']);
 const props = defineProps({
@@ -23,6 +24,7 @@ const formulario = reactive({
   motivo_codigo: '',
   motivo_texto: '',
 });
+const errores = ref({});
 
 function aNumero(valor) {
   return parseFloat(valor) || 0;
@@ -44,11 +46,17 @@ const diferencia = computed(
 const pideTexto = computed(() => formulario.motivo_codigo === 'otro');
 
 async function guardar() {
+  errores.value = {};
   try {
     await rectificar({ id: props.factura.id, datos: { ...formulario } });
     toast('Borrador de rectificativa creado');
     emit('close');
   } catch (error) {
+    if (error.response?.status === 422) {
+      errores.value = error.response.data.errors;
+
+      return;
+    }
     notifyError(
       'Error',
       error.response?.data?.mensaje ?? 'No se pudo crear la rectificativa',
@@ -58,10 +66,10 @@ async function guardar() {
 </script>
 <template>
   <div
-    class="fixed inset-0 bg-slate-900 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4 z-50"
+    class="fixed inset-0 bg-slate-900-50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4 z-50"
   >
     <div
-      class="bg-white rounded-t-2xl sm:rounded-2xl w-full sm:w-[90%] lg:w-[55%] shadow-2xl max-h[95vh] flex flex-col"
+      class="bg-white rounded-t-2xl sm:rounded-2xl w-full sm:w-[90%] lg:w-[55%] shadow-2xl max-h-[95vh] flex flex-col"
     >
       <!-- Cabecera -->
       <div
@@ -74,7 +82,7 @@ async function guardar() {
           <p class="text-sm text-slate-500">{{ factura.cliente?.nombre }}</p>
         </div>
         <button
-          @click="VueRouterAutoImports('close')"
+          @click="emit('close')"
           class="text-slate-400 hover:text-slate-600 text-xl leading-none"
           aria-label="Cerrar modal"
         >
@@ -104,6 +112,7 @@ async function guardar() {
                   {{ texto }}
                 </option>
               </select>
+              <InputError class="mt-1" :message="errores.motivo_codigo?.[0]" />
             </div>
 
             <!-- Método -->
@@ -120,6 +129,10 @@ async function guardar() {
                   Diferencias (muestra sólo el cambio)
                 </option>
               </select>
+              <InputError
+                class="mt-1"
+                :message="errores.metodo_rectificacion?.[0]"
+              />
             </div>
 
             <!-- Texto del motivo: solo si el motivo es "otro" -->
@@ -132,6 +145,7 @@ async function guardar() {
                 required
                 class="focus:ring-purple-500"
               />
+              <InputError class="mt-1" :message="errores.motivo_texto?.[0]" />
             </div>
 
             <!-- Concepto -->
@@ -144,6 +158,7 @@ async function guardar() {
                 rows="2"
                 class="focus:ring-purple-500 resize-none"
               ></textarea>
+              <InputError class="mt-1" :message="errores.concepto?.[0]" />
             </div>
 
             <!-- Base imponible correcta -->
@@ -157,6 +172,7 @@ async function guardar() {
                 required
                 class="font-mono font-bold"
               />
+              <InputError class="mt-1" :message="errores.subtotal?.[0]" />
               <p class="text-xs text-slate-400 mt-1">
                 Antes: {{ formatearEuros(factura.subtotal) }}
               </p>
@@ -166,7 +182,7 @@ async function guardar() {
             <div class="col-span-6 lg:col-span-3">
               <label>IVA (%)</label>
               <input
-                v-model="factura.iva_porcentaje"
+                v-model="formulario.iva_porcentaje"
                 type="number"
                 step="0.01"
                 min="0"
@@ -174,19 +190,24 @@ async function guardar() {
                 required
                 class="focus:ring-purple-500 font-mono"
               />
+              <InputError class="mt-1" :message="errores.iva_porcentaje?.[0]" />
             </div>
 
             <!-- IRPF -->
             <div class="col-span-6 lg:col-span-3">
               <label>IRPF (%)</label>
               <input
-                v-model="factura.irpf_porcentaje"
+                v-model="formulario.irpf_porcentaje"
                 type="number"
                 step="0.01"
                 min="0"
                 max="100"
                 required
                 class="focus:ring-purple-500 font-mono"
+              />
+              <InputError
+                class="mt-1"
+                :message="errores.irpf_porcentaje?.[0]"
               />
             </div>
           </div>

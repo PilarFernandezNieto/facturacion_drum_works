@@ -208,7 +208,7 @@ class HistorialTest extends TestCase
         // Comprobar
 
         $porMes = array_column($respuesta, null, 'mes');
-        dump($respuesta);
+
         $this->assertEquals(0, (float) $porMes['2026-01']['total_rectificativas']);
         $this->assertEquals(200, (float) $porMes['2026-01']['total_facturado']);
 
