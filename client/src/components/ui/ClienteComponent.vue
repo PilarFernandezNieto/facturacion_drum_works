@@ -6,11 +6,12 @@ defineProps({
   },
 });
 
-const emit = defineEmits(["editar", "eliminar", "ver-historial"]);
+const emit = defineEmits(['editar', 'eliminar', 'ver-historial']);
 </script>
 
 <template>
   <div
+    data-cy="fila-cliente"
     class="p-4 border-b border-slate-100 hover:bg-slate-50/50 transition flex flex-col gap-3 md:grid md:grid-cols-12 md:gap-2 md:items-center"
   >
     <!-- Fila superior en móvil: nombre + badges de tipo -->
@@ -45,7 +46,7 @@ const emit = defineEmits(["editar", "eliminar", "ver-historial"]);
     <div class="flex items-center justify-between gap-2 md:contents">
       <!-- Curso / Info -->
       <div class="md:col-span-2 text-sm text-slate-500 min-w-0">
-        <span v-if="cliente.tipo === 'alumno'">{{ cliente.curso || "—" }}</span>
+        <span v-if="cliente.tipo === 'alumno'">{{ cliente.curso || '—' }}</span>
         <span v-else class="text-xs italic">Cliente bolos</span>
       </div>
 

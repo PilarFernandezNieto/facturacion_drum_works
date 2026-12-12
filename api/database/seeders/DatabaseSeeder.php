@@ -29,22 +29,6 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($estudiantes as $datos) {
-            $estudiante = Estudiante::create($datos);
-
-            // 3. Crear facturas para el mes pasado (pagadas) y mes actual (pendientes)
-            Factura::create([
-                'estudiante_id' => $estudiante->id,
-                'monto' => $estudiante->cuota_mensual,
-                'estado' => 'pagada',
-                'fecha_emision' => Carbon::now()->subMonth()->toDateString(),
-            ]);
-
-            Factura::create([
-                'estudiante_id' => $estudiante->id,
-                'monto' => $estudiante->cuota_mensual,
-                'estado' => 'pendiente',
-                'fecha_emision' => Carbon::now()->toDateString(),
-            ]);
         }
     }
 }
